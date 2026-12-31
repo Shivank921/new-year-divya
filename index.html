@@ -264,7 +264,8 @@ body.daylight #sky{opacity:0;transition:opacity 2.5s}
 </section>
 <canvas id="fx"></canvas>
 <audio id="song" src="song.mp3" loop preload="auto"></audio>
-<button id="music" hidden aria-label="Play or pause music" style="position:fixed;z-index:70;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:46px;padding:0 18px">♪ music</button>
+<button id="music" hidden aria-label="Play or pause our song" style="position:fixed;z-index:70;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:46px;padding:0 18px">♪ blue · yung kai</button>
+<a id="spot" hidden href="https://open.spotify.com/search/blue%20yung%20kai" target="_blank" rel="noopener" style="position:fixed;z-index:70;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:46px;display:flex;align-items:center;padding:0 18px;border-radius:99px;background:linear-gradient(135deg,#f0cf8a,#f7bfd3);color:#2a0f1d;font:500 14px Jost,sans-serif;text-decoration:none;box-shadow:0 8px 30px rgba(240,207,138,.3)">♪ play our song: blue</a>
 
 <script>
 {
@@ -395,8 +396,8 @@ $('gp').onclick=()=>step(-1); $('gn').onclick=()=>step(1);
 /* ---------- music (plays only if song.mp3 exists) ---------- */
 const song=$('song'), mb=$('music'); let hasSong=false;
 song.addEventListener('canplay',()=>{hasSong=true;});
-const playSong=()=>{ if(!hasSong) return; mb.hidden=false; song.play().then(()=>mb.textContent='❚❚ music').catch(()=>{}); };
-mb.onclick=()=>{ if(song.paused){ song.play().catch(()=>{}); mb.textContent='❚❚ music'; } else { song.pause(); mb.textContent='♪ music'; } };
+const playSong=()=>{ if(!hasSong){ $('spot').hidden=false; return; } mb.hidden=false; song.play().then(()=>mb.textContent='❚❚ blue · yung kai').catch(()=>{}); };
+mb.onclick=()=>{ if(song.paused){ song.play().catch(()=>{}); mb.textContent='❚❚ blue · yung kai'; } else { song.pause(); mb.textContent='♪ blue · yung kai'; } };
 
 /* ---------- scroll hint ---------- */
 $('more').onclick=()=>document.querySelector('#tl').closest('section').scrollIntoView({behavior:'smooth'});

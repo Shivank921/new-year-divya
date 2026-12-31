@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our 2026, Divya</title>
+<meta name="claude:search" content="A personal New Year's Eve love page that stays locked behind a countdown until midnight. It then opens into tappable year-in-review story cards, a timeline of six years, a letter and a final wish with fireworks. It is midnight navy with gold stars and soft pink script lettering, like a digital love letter or a year-wrapped recap.">
+<meta name="theme-color" content="#0a1030">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0a1030;--deep:#060a20;--gold:#f0cf8a;--gold2:#c9a25a;--pink:#f7bfd3;--rose:#e26a96;--ink:#f6eef2;--soft:#c9c3d9}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{background:var(--deep)}
+body{color:var(--ink);font:18px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.script{font-family:"Great Vibes",cursive;font-weight:400;line-height:1}
+.label{font:500 12px/1.4 Jost,system-ui,sans-serif;letter-spacing:.18em;text-transform:lowercase;color:var(--gold)}
+button{font:500 15px Jost,system-ui,sans-serif;cursor:pointer;border:0;border-radius:99px;min-height:46px;padding:0 26px;color:#2a0f1d;background:linear-gradient(135deg,var(--gold),var(--pink));box-shadow:0 8px 30px rgba(240,207,138,.25)}
+button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+button[disabled]{opacity:.35;cursor:default;box-shadow:none}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:0}#fx{z-index:60}
+main,#lock{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<style>
+#lock{min-height:100svh;display:grid;place-items:center;text-align:center;padding:40px 22px;background:radial-gradient(120% 80% at 50% 110%,rgba(226,106,150,.28),transparent 60%)}
+#lock .moon{width:86px;height:86px;border-radius:50%;margin:0 auto 26px;background:radial-gradient(circle at 35% 35%,#fff8e6,var(--gold) 55%,var(--gold2));box-shadow:0 0 60px rgba(240,207,138,.55),0 0 140px rgba(240,207,138,.25);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 80px rgba(240,207,138,.75),0 0 180px rgba(247,191,211,.3)}}
+#lock h1{font-size:clamp(72px,20vw,130px);color:var(--pink);margin:10px 0 2px;text-shadow:0 0 30px rgba(247,191,211,.35)}
+#lock .sub{font-style:italic;font-size:22px;color:var(--soft)}
+.clock{display:flex;justify-content:center;gap:clamp(10px,4vw,26px);margin:34px 0 10px}
+.clock div{min-width:64px}
+.clock b{display:block;font:500 clamp(40px,12vw,64px)/1 "Cormorant Garamond",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.clock span{font:500 11px Jost,sans-serif;letter-spacing:.2em;color:var(--soft)}
+#status{font-style:italic;font-size:20px;min-height:32px;margin:12px 0 22px;color:var(--ink)}
+.hint{font:400 12px Jost,sans-serif;letter-spacing:.12em;color:#8e88a8;margin-top:14px}
+</style>
+<section id="lock">
+  <div>
+    <div class="moon"></div>
+    <p class="label">31 december 2026 · for you</p>
+    <h1 class="script">Divya</h1>
+    <p class="sub">the last night of our first year</p>
+    <div class="clock" aria-live="polite">
+      <div><b id="h">--</b><span>hours</span></div>
+      <div><b id="m">--</b><span>minutes</span></div>
+      <div><b id="s">--</b><span>seconds</span></div>
+    </div>
+    <p id="status">not yet, princess… some things should be opened at midnight.</p>
+    <button id="open" disabled>Open 2027 ✦</button>
+    <p class="hint">it unlocks at 12:00 · keep this page open</p>
+  </div>
+</section>
+
+<style>
+#story{position:fixed;inset:0;z-index:40;display:none;background:var(--deep)}
+#story.on{display:block}
+.bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:5px;z-index:3}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.bars i.done{background:#fff}
+.bars i.now{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.25) 50%);background-size:200% 100%;animation:fill 7s linear forwards}
+@keyframes fill{from{background-position:100% 0}to{background-position:0 0}}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:70px 30px 90px;max-width:560px;margin:auto;animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.card .big{font:600 clamp(96px,32vw,190px)/.9 "Cormorant Garamond",serif;letter-spacing:-.03em}
+.card h2{font:500 clamp(30px,8.5vw,46px)/1.08 "Cormorant Garamond",serif;margin:10px 0 16px}
+.card p{font-size:clamp(19px,5vw,22px);line-height:1.5;opacity:.92}
+.card .list{font:500 15px/2 Jost,sans-serif;letter-spacing:.04em;margin-top:14px}
+.card .script{font-size:clamp(60px,18vw,96px)}
+.bg{position:absolute;inset:0;transition:background .6s}
+.tap{position:absolute;top:0;bottom:0;z-index:2;background:none;box-shadow:none;border-radius:0;min-height:0;padding:0}
+#prev{left:0;width:32%}#next{right:0;width:68%}
+#skip{position:absolute;z-index:4;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.14);color:#fff;box-shadow:none;backdrop-filter:blur(6px);white-space:nowrap}
+</style>
+<div id="story" role="dialog" aria-label="Your 2026, wrapped">
+  <div class="bg" id="sbg"></div>
+  <div class="bars" id="bars"></div>
+  <div id="slot"></div>
+  <button class="tap" id="prev" aria-label="Previous card"></button>
+  <button class="tap" id="next" aria-label="Next card"></button>
+  <button id="skip">skip to our story →</button>
+</div>
+
+<main id="main" hidden>
+<style>
+.hero{min-height:92svh;display:grid;place-items:center;text-align:center;padding:60px 22px;background:radial-gradient(100% 70% at 50% 100%,rgba(226,106,150,.3),transparent 65%)}
+.hero h1{font-size:clamp(64px,17vw,140px);color:var(--pink);text-shadow:0 0 34px rgba(247,191,211,.35)}
+.hero .yr{font:500 clamp(18px,4.5vw,24px) Jost,sans-serif;letter-spacing:.4em;color:var(--gold);margin:14px 0 18px}
+.hero p{font-size:clamp(20px,5vw,24px);font-style:italic;color:var(--soft);max-width:30ch;margin:0 auto 30px}
+.ghost{background:transparent;color:var(--gold);border:1px solid rgba(240,207,138,.5);box-shadow:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+.head{text-align:center;padding:90px 0 40px}
+.head h2{font:500 clamp(36px,9vw,54px)/1.05 "Cormorant Garamond",serif;margin-top:10px}
+.head h2 em{color:var(--pink)}
+</style>
+<section class="hero">
+  <div>
+    <p class="label">from 2026, into 2027</p>
+    <h1 class="script">Happy New Year, Divya</h1>
+    <p class="yr">2 0 2 7</p>
+    <p>six years in the making, <span id="dayline">68 days</span> together, and this is only the first page.</p>
+    <button class="ghost" id="replay">watch our 2026 again</button>
+  </div>
+</section>
+
+<style>
+.tl{position:relative;padding-bottom:30px}
+.tl::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:1px;background:linear-gradient(var(--gold),var(--pink),transparent)}
+.ev{position:relative;padding:0 0 46px 50px;opacity:0;transform:translateY(26px);transition:.8s ease}
+.ev.in{opacity:1;transform:none}
+.ev::before{content:"";position:absolute;left:9px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold)}
+.ev.us::before{background:var(--rose);box-shadow:0 0 22px var(--rose);width:17px;height:17px;left:7px}
+.ev h3{font:500 clamp(26px,6.5vw,34px)/1.15 "Cormorant Garamond",serif;margin:6px 0 8px}
+.ev.us h3{color:var(--pink)}
+.ev p{color:#e5deea;max-width:58ch}
+.ev figure{margin:16px 0 4px;padding:10px 10px 14px;background:#fbf6ee;border-radius:4px;max-width:360px;transform:rotate(-1.5deg);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ev:nth-child(even) figure{transform:rotate(1.5deg)}
+.ev figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.ev figcaption{font:400 26px "Great Vibes",cursive;color:#7a3552;text-align:center;margin-top:6px}
+</style>
+<section class="wrap">
+  <div class="head"><p class="label">our story</p><h2>Six years, <em>a few pages</em></h2></div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<style>
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 22px 40px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.pol{flex:0 0 min(72vw,300px);scroll-snap-align:center;background:#fbf6ee;padding:10px 10px 14px;border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(var(--r))}
+.pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:#e9dfd3}
+.pol p{font:400 25px "Great Vibes",cursive;color:#7a3552;text-align:center;margin-top:6px;line-height:1.2}
+.galnav{display:flex;justify-content:center;gap:12px}
+.galnav button{min-width:56px;padding:0 18px}
+.quote{text-align:center;font-style:italic;color:var(--soft);font-size:clamp(19px,5vw,22px);max-width:34ch;margin:0 auto}
+</style>
+<section>
+  <div class="wrap head"><p class="label">every version of you</p><h2>A few frames of <em>my favourite person</em></h2></div>
+  <p class="quote wrap">"I want to know every version of you, even the ones you haven't met yet."</p>
+  <div class="gal" id="gal" tabindex="0" aria-label="Photos of Divya"></div>
+  <div class="galnav"><button class="ghost" id="gp" aria-label="Previous photo">←</button><button class="ghost" id="gn" aria-label="Next photo">→</button></div>
+</section>
+
+<style>
+.letter{margin:40px auto 0;max-width:680px;background:linear-gradient(#fdf8f1,#f8ede6);color:#3a2230;border-radius:6px;padding:clamp(30px,7vw,60px) clamp(22px,6vw,56px);box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative}
+.letter::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,162,90,.45);border-radius:3px;pointer-events:none}
+.letter .to{font-size:clamp(48px,12vw,64px);color:var(--rose);margin-bottom:18px}
+.letter p{font-size:clamp(19px,4.8vw,21px);line-height:1.7;margin-bottom:18px}
+.letter .sign{font-size:clamp(36px,9vw,46px);color:var(--rose);text-align:right;margin-top:26px}
+</style>
+<section class="wrap">
+  <div class="head"><p class="label">a letter</p><h2>For the last night of <em>2026</em></h2></div>
+  <article class="letter">
+    <p class="to script">My Divya…</p>
+    <p>It's the last night of 2026, and I keep thinking about how this year began. You were still the girl I adored from a distance. The one I made excuses to talk to. The one I watched anime for. The one everyone in our group knew I was in love with… everyone except you, maybe.</p>
+    <p>And then, somewhere in this year, I did the bravest and most frightening thing I have ever done. I wrote you a letter I almost didn't send. I walked beside you one night, said "I want to tell you something", and then couldn't. My heart ached just thinking about losing you. And then came 25 October, and you became mine… or maybe I finally got to say out loud that I had been yours all along.</p>
+    <p>It has only been <span class="days">68</span> days. And yet they have been fuller than all the years before them. Princess Day, our first month, Letters Day, our first Christmas… every little world I built for you was just me trying to say one thing a hundred different ways: you matter to me more than I know how to put into words.</p>
+    <p>You matter on the big days and on the very small ones. In the way you laugh at your own jokes. In your voice notes. In the way you make an ordinary evening feel like something worth remembering. This year you turned "one day, maybe" into "us", and I don't think I will ever stop being grateful for that.</p>
+    <p>So here is what I want to leave behind in 2026: the fear, the waiting, and the distance I used to adore you from.</p>
+    <p>And here is what I want to carry into 2027: you. Your smile, your stubborn silences, your dreams, your bad days and your best ones. I want to be standing next to you through all of it… listening to everything you have to say, taking care of you, and making the small days a little special, just like I promised I would.</p>
+    <p>Thank you for this year, princess. Thank you for letting me love you up close.</p>
+    <p>Happy New Year, my heart. My 11:11 wish that came true.</p>
+    <p class="sign script">For i shall and always love U!</p>
+  </article>
+</section>
+
+<style>
+.wish{text-align:center;padding:110px 22px 140px}
+.wish h2{font:500 clamp(36px,9vw,54px)/1.05 "Cormorant Garamond",serif;margin:10px 0 18px}
+.wish .intro{font-style:italic;color:var(--soft);font-size:21px;margin-bottom:34px}
+.lantern{width:96px;height:124px;margin:0 auto 34px;border-radius:44% 44% 38% 38%;background:radial-gradient(circle at 50% 60%,#fff3d2,var(--gold) 45%,#d77b4f);box-shadow:0 0 50px rgba(240,207,138,.6);transition:transform 4s cubic-bezier(.3,.1,.3,1),opacity 4s}
+.lantern.fly{transform:translateY(-70vh) scale(.45);opacity:0}
+#wishText{opacity:0;transition:opacity 1.6s 1s}
+#wishText.on{opacity:1}
+#wishText p{font-size:clamp(21px,5.5vw,26px);max-width:32ch;margin:0 auto 18px}
+#wishText .script{font-size:clamp(54px,15vw,88px);color:var(--pink);margin-top:30px}
+.end{font:400 12px Jost,sans-serif;letter-spacing:.14em;color:#8e88a8;margin-top:50px}
+</style>
+<section class="wish">
+  <p class="label">one last thing</p>
+  <h2>A wish for <em style="color:var(--pink)">2027</em></h2>
+  <p class="intro">tap the lantern and let it go</p>
+  <div class="lantern" id="lantern"></div>
+  <button id="wishBtn">make a wish for us</button>
+  <div id="wishText" aria-live="polite">
+    <p>More ordinary days with you. More quarrels we both forget who won. More cold cups of tea because we got too busy talking.</p>
+    <p>A thousand years wouldn't be enough, so for now I'll ask for one more year… and then one more, and one more after that.</p>
+    <p><em>I cannot imagine a single version of forever that does not have You in it.</em></p>
+    <p class="script">Happy New Year, princess</p>
+    <p class="end">made with all my love · 31.12.2026 → 01.01.2027</p>
+  </div>
+</section>
+</main>
+<canvas id="fx"></canvas>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+<button id="music" hidden aria-label="Play or pause music" style="position:fixed;z-index:70;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:46px;padding:0 18px">♪ music</button>
+
+<script>
+{
+const T = Date.parse('2027-01-01T00:00:00+07:00'); /* midnight in Thailand */
+const US = Date.parse('2026-10-25T00:00:00+05:30');
+let preview = location.hash === '#preview';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const days = () => Math.max(68, Math.floor((Math.max(Date.now(),T) - US)/864e5));
+
+/* ---------- stars ---------- */
+const sky = $('sky'), sc = sky.getContext('2d');
+let stars = [];
+const sizeSky = () => {
+  sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio;
+  stars = Array.from({length: Math.round(innerWidth*innerHeight/5200)}, () => ({x:Math.random()*sky.width,y:Math.random()*sky.height,r:(Math.random()*1.3+.3)*devicePixelRatio,p:Math.random()*6.3,g:Math.random()<.12}));
+};
+const drawSky = t => {
+  sc.clearRect(0,0,sky.width,sky.height);
+  for (const s of stars){ const a=.35+.65*Math.abs(Math.sin(t/1400+s.p)); sc.globalAlpha=a; sc.fillStyle=s.g?'#f0cf8a':'#fff'; sc.beginPath(); sc.arc(s.x,s.y,s.r,0,7); sc.fill(); }
+  requestAnimationFrame(drawSky);
+};
+addEventListener('resize', sizeSky); sizeSky(); requestAnimationFrame(drawSky);
+
+/* ---------- fireworks ---------- */
+const fx = $('fx'), fc = fx.getContext('2d'); let parts = [], running = false;
+const sizeFx = () => { fx.width = innerWidth*devicePixelRatio; fx.height = innerHeight*devicePixelRatio; };
+addEventListener('resize', sizeFx); sizeFx();
+const cols = ['#f0cf8a','#f7bfd3','#e26a96','#ffffff','#ffd9a0'];
+const burst = (x,y) => { const c = cols[Math.floor(Math.random()*cols.length)]; for (let i=0;i<70;i++){ const a=Math.random()*6.283, v=(Math.random()*4+1.5)*devicePixelRatio; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c}); } };
+const loop = () => {
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts = parts.filter(p => p.l > 0);
+  for (const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.05*devicePixelRatio; p.vx*=.985; p.l-=.012; fc.globalAlpha=Math.max(p.l,0); fc.fillStyle=p.c; fc.beginPath(); fc.arc(p.x,p.y,2*devicePixelRatio,0,7); fc.fill(); }
+  if (parts.length) requestAnimationFrame(loop); else running = false;
+};
+const show = (n=6) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i=0;i<n;i++) setTimeout(() => { burst(fx.width*(.15+Math.random()*.7), fx.height*(.15+Math.random()*.4)); if(!running){running=true;loop();} }, i*380);
+};
+
+/* ---------- countdown ---------- */
+const openBtn = $('open');
+const tick = () => {
+  const left = T - Date.now();
+  if (left <= 0 || preview){
+    $('h').textContent = $('m').textContent = $('s').textContent = '00';
+    if (openBtn.disabled){ openBtn.disabled = false; $('status').textContent = "it's midnight, my love. 2027 is here."; if(left<=0 && left>-60000) show(10); }
+    return;
+  }
+  $('h').textContent = pad(Math.floor(left/36e5));
+  $('m').textContent = pad(Math.floor(left/6e4)%60);
+  $('s').textContent = pad(Math.floor(left/1e3)%60);
+  setTimeout(tick, 1000 - (Date.now()%1000));
+};
+tick();
+/* secret preview: tap the moon 5 times */
+let taps=0;document.querySelector('#lock .moon').addEventListener('click',()=>{if(++taps>=5&&!preview){preview=true;tick();}});
+
+/* ---------- wrapped cards ---------- */
+const D = days();
+const cards = [
+  {bg:'linear-gradient(160deg,#1a1450,#5b1f4f)', h:`<p class="label">your 2026, wrapped</p><h2 class="script" style="color:var(--pink)">Divya</h2><h2>this was your year… through my eyes.</h2><p>tap to begin →</p>`},
+  {bg:'linear-gradient(160deg,#e26a96,#8f2457)', h:`<p class="label" style="color:#ffe3ec">years of loving you</p><div class="big">6</div><h2>since the very first second.</h2><p>Love at first sight. I still remember every single second of that day.</p>`},
+  {bg:'linear-gradient(160deg,#0b1d4d,#1d3d7a)', h:`<p class="label">days of us</p><div class="big" style="color:var(--gold)">${D}</div><h2>since 25 October 2026.</h2><p>The best ${D} days of my life… and we're only just getting started.</p>`},
+  {bg:'linear-gradient(160deg,#f0cf8a,#d98a5e)', c:'#2a0f1d', h:`<p class="label" style="color:#6b2a3f">puja that changed everything</p><div class="big">1</div><h2>You'd forgotten me.</h2><p>So we spent the whole Puja together… the debates, the fun, all of it. I remembered every bit for both of us.</p>`},
+  {bg:'linear-gradient(160deg,#3b1a5e,#7a2e7a)', h:`<p class="label" style="color:#ffd6f0">anime episodes watched just to talk to you</p><div class="big" style="color:var(--pink)">∞</div><h2>I never even liked anime.</h2><p>Now I love it… because you do. Everything you adore, I end up falling for too.</p>`},
+  {bg:'linear-gradient(160deg,#123b3a,#1f5f5a)', h:`<p class="label" style="color:#c8f3e6">friends who knew before you did</p><div class="big">7</div><h2>Literally everyone could tell.</h2><p class="list">Deeya · Soumili · Abhijay · Rajveer<br>Ayushi · Nandini · Vikashni</p>`},
+  {bg:'linear-gradient(160deg,#5b1f4f,#e26a96)', h:`<p class="label" style="color:#ffe3ec">years of almost telling you</p><div class="big">3</div><h2>and one night I finally did.</h2><p>Adoring you from a distance was my way of loving you… until I couldn't keep it in anymore.</p>`},
+  {bg:'linear-gradient(160deg,#0a1030,#2a1f5e)', h:`<p class="label">little worlds built for you</p><div class="big" style="color:var(--gold)">5</div><p class="list">Princess Day ♛<br>Our first month<br>Letters Day 💐<br>Our first Christmas ❄<br>…and this one ✦</p>`},
+  {bg:'linear-gradient(160deg,#f7bfd3,#e26a96)', c:'#3a0f24', h:`<p class="label" style="color:#7a2148">top memory of my whole life</p><h2 style="font-size:clamp(36px,10vw,56px)">The day you grabbed my hand…</h2><p>…and dragged me along because you wanted pictures with me. You probably didn't even know my heart stopped.</p>`},
+  {bg:'linear-gradient(160deg,#1a1450,#0b1d4d)', h:`<p class="label">most wished-for, every 11:11</p><h2 class="script" style="color:var(--pink);font-size:clamp(80px,24vw,130px)">You</h2><h2>…and that wish already came true.</h2>`},
+  {bg:'linear-gradient(160deg,#c9a25a,#f0cf8a)', c:'#2a0f1d', h:`<p class="label" style="color:#6b2a3f">your top roles in my life</p><p class="list" style="font-size:19px;line-height:2.1">1. My princess<br>2. My peace<br>3. My favourite notification<br>4. My motivation<br>5. My whole world</p><h2 style="margin-top:22px">Now, let me show you our story →</h2>`}
+];
+const bars = $('bars');
+bars.innerHTML = cards.map(() => '<i></i>').join('');
+let ci = 0, timer;
+const render = () => {
+  const c = cards[ci];
+  $('sbg').style.background = c.bg;
+  $('slot').innerHTML = `<div class="card" style="color:${c.c||'#fff'}">${c.h}</div>`;
+  [...bars.children].forEach((b,i) => b.className = i<ci ? 'done' : i===ci ? 'now' : '');
+  clearTimeout(timer); timer = setTimeout(next, 7000);
+};
+const next = () => { if (ci < cards.length-1){ ci++; render(); } else closeStory(); };
+const prev = () => { if (ci > 0){ ci--; render(); } };
+const openStory = () => { ci = 0; $('story').classList.add('on'); document.body.style.overflow='hidden'; render(); };
+const closeStory = () => {
+  clearTimeout(timer); $('story').classList.remove('on'); document.body.style.overflow='';
+  $('lock').hidden = true; $('main').hidden = false; scrollTo(0,0); show(5); reveal();
+};
+$('next').onclick = next; $('prev').onclick = prev; $('skip').onclick = closeStory;
+addEventListener('keydown', e => { if(!$('story').classList.contains('on')) return; if(e.key==='ArrowRight') next(); if(e.key==='ArrowLeft') prev(); if(e.key==='Escape') closeStory(); });
+openBtn.onclick = () => { playSong(); show(8); setTimeout(openStory, 900); };
+$('replay').onclick = openStory;
+
+/* ---------- timeline ---------- */
+/* add photos by putting a file path in img, e.g. img:'photos/1.jpg' */
+const events = [
+  {when:'six years ago', t:'The first time I saw you', p:"Love at first sight. I still remember every single second of that day, and how we spent it.", img:'', cap:''},
+  {when:'a year later · puja', t:"You'd forgotten me", p:"I waited a whole year just to see you again, and you said sorry, you couldn't quite remember me. It wasn't your fault. So we spent the rest of the Puja together, the debates and the fun and everything, and I remembered all of it for both of us.", img:'', cap:''},
+  {when:'the years after', t:'Learning to love what you love', p:"I started watching anime just to have one more thing to talk to you about. All the big ones, the small ones, everything. Somewhere along the way I fell for it too, because you did.", img:'photos/p01.jpg', cap:'still my anime girl'},
+  {when:'two years ago', t:'A promise I made to myself', p:"I told the whole group I'd wait until your 12th boards were over. I never wanted to be a weight on your studies. So I kept adoring you from a distance, and honestly, that was my way of loving you too.", img:'', cap:''},
+  {when:"vivek's uncle's son's wedding", t:'The way you looked that day', p:"I still can't describe it. If you could see yourself through my eyes, even just once, you'd understand.", img:'photos/p12.jpg', cap:'how do I even describe this'},
+  {when:'my favourite memory', t:'You grabbed my hand', p:"You wanted some pictures with me, so you grabbed my hand and dragged me along. The most romantic moment of my whole life, and you didn't even know it.", img:'photos/p17.jpg', cap:'you & me'},
+  {when:'one night', t:'"I want to tell you something…"', p:"We were walking, I started to say it, and the fear of losing you stopped me again. My heart ached so badly.", img:'', cap:''},
+  {when:'19 october 2026', t:'The letter I was too scared to send', p:"I wrote everything down. Six years of it. Even after writing it, I didn't have the guts to send it, because I was so scared of losing what we had.", img:'', cap:''},
+  {when:'25 october 2026', t:'Us.', p:'The day "one day, maybe" finally became us. Everything I had hoped for, quietly, for six years, became real.', img:'photos/p15.jpg', cap:'us.', us:1},
+  {when:'18 november', t:'Princess Day', p:'I built you a little kingdom, with a lock on the door, because some things should be opened properly.', img:'photos/p06.jpg', cap:'my princess'},
+  {when:'25 november', t:'Our first month', p:'One month of being yours out loud, after years of being yours in silence.', img:'photos/p16.jpg', cap:'my favourite place: next to you', us:1},
+  {when:'11:11', t:'My wish', p:"I didn't even need to make one. I already had my biggest wish, and it's you.", img:'', cap:''},
+  {when:'letters day', t:'A bouquet that never wilts', p:'Lilies that will stay as long as you want them to, and all the things I keep meaning to tell you.', img:'photos/p11.jpg', cap:'soft, like lilies'},
+  {when:'25 december', t:'Our first Christmas · two months', p:'Snow, a tree, a wish, and a letter about the indecency of loving you.', img:'photos/p18.jpg', cap:'my favourite people', us:1},
+  {when:'31 december 2026', t:'Tonight', p:'The last night of the first year I got to love you up close. And the first of many more.', img:'photos/p02.jpg', cap:'wherever you are tonight', us:1}
+];
+$('tl').innerHTML = events.map(e => `<div class="ev${e.us?' us':''}"><p class="label">${e.when}</p><h3>${e.t}</h3><p>${e.p}</p>${e.img?`<figure><img src="${e.img}" alt="" loading="lazy">${e.cap?`<figcaption>${e.cap}</figcaption>`:''}</figure>`:''}</div>`).join('');
+const io = new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold:.15});
+const reveal = () => document.querySelectorAll('.ev').forEach(el => io.observe(el));
+$('dayline').textContent = D + ' days';
+document.querySelectorAll('.days').forEach(el => el.textContent = D);
+
+
+/* ---------- gallery ---------- */
+const caps=['my anime girl','the sea was jealous','golden hour, golden you','that little smile','unbothered queen','my princess, literally','thinking about me? say yes','focused & adorable','pure chaos, pure cute','effortlessly beautiful','soft, like you','a real princess',"this look. I'm gone.",'my little devil','us','my favourite place','peace, love & you','best day, best people'];
+$('gal').innerHTML = caps.map((c,i)=>`<figure class="pol" style="--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg"><img src="photos/p${String(i+1).padStart(2,'0')}.jpg" alt="" loading="lazy"><p>${c}</p></figure>`).join('');
+const step = d => { const g=$('gal'); g.scrollBy({left:d*g.querySelector('.pol').offsetWidth+d*18,behavior:'smooth'}); };
+$('gp').onclick=()=>step(-1); $('gn').onclick=()=>step(1);
+
+/* ---------- music (plays only if song.mp3 exists) ---------- */
+const song=$('song'), mb=$('music'); let hasSong=false;
+song.addEventListener('canplay',()=>{hasSong=true;});
+const playSong=()=>{ if(!hasSong) return; mb.hidden=false; song.play().then(()=>mb.textContent='❚❚ music').catch(()=>{}); };
+mb.onclick=()=>{ if(song.paused){ song.play().catch(()=>{}); mb.textContent='❚❚ music'; } else { song.pause(); mb.textContent='♪ music'; } };
+
+/* ---------- wish ---------- */
+const wish = () => { $('lantern').classList.add('fly'); $('wishBtn').hidden = true; $('wishText').classList.add('on'); show(12); };
+$('wishBtn').onclick = wish; $('lantern').onclick = wish;
+}
+</script>
+</body>
+</html>

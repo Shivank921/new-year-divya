@@ -104,7 +104,7 @@ main,#lock{position:relative;z-index:1}
     <p class="label">from 2026, into 2027</p>
     <h1 class="script">Happy New Year, Divya</h1>
     <p class="yr">2 0 2 7</p>
-    <p>six years in the making, <span id="dayline">68 days</span> together, and this is only the first page.</p>
+    <p>six years in the making, <span id="dayline">67 days</span> together, and this is only the first page.</p>
     <button class="ghost" id="replay">watch our 2026 again</button>
   </div>
 </section>
@@ -159,7 +159,7 @@ main,#lock{position:relative;z-index:1}
     <p class="to script">My Divya…</p>
     <p>It's the last night of 2026, and I keep thinking about how this year began. You were still the girl I adored from a distance. The one I made excuses to talk to. The one I watched anime for. The one everyone in our group knew I was in love with… everyone except you, maybe.</p>
     <p>And then, somewhere in this year, I did the bravest and most frightening thing I have ever done. I wrote you a letter I almost didn't send. I walked beside you one night, said "I want to tell you something", and then couldn't. My heart ached just thinking about losing you. And then came 25 October, and you became mine… or maybe I finally got to say out loud that I had been yours all along.</p>
-    <p>It has only been <span class="days">68</span> days. And yet they have been fuller than all the years before them. Princess Day, our first month, Letters Day, our first Christmas… every little world I built for you was just me trying to say one thing a hundred different ways: you matter to me more than I know how to put into words.</p>
+    <p>It has only been <span class="days">67</span> days. And yet they have been fuller than all the years before them. Princess Day, our first month, Letters Day, our first Christmas… every little world I built for you was just me trying to say one thing a hundred different ways: you matter to me more than I know how to put into words.</p>
     <p>You matter on the big days and on the very small ones. In the way you laugh at your own jokes. In your voice notes. In the way you make an ordinary evening feel like something worth remembering. This year you turned "one day, maybe" into "us", and I don't think I will ever stop being grateful for that.</p>
     <p>So here is what I want to leave behind in 2026: the fear, the waiting, and the distance I used to adore you from.</p>
     <p>And here is what I want to carry into 2027: you. Your smile, your stubborn silences, your dreams, your bad days and your best ones. I want to be standing next to you through all of it… listening to everything you have to say, taking care of you, and making the small days a little special, just like I promised I would.</p>
@@ -207,7 +207,7 @@ const US = Date.parse('2026-10-25T00:00:00+05:30');
 let preview = location.hash === '#preview';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
-const days = () => Math.max(68, Math.floor((Math.max(Date.now(),T) - US)/864e5));
+const days = () => 67 + Math.max(0, Math.floor((Date.now() - T)/864e5));
 
 /* ---------- stars ---------- */
 const sky = $('sky'), sc = sky.getContext('2d');

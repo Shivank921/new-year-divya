@@ -12,6 +12,7 @@
 <style>
 :root{color-scheme:dark;--night:#0a1030;--deep:#060a20;--gold:#f0cf8a;--gold2:#c9a25a;--pink:#f7bfd3;--rose:#e26a96;--ink:#f6eef2;--soft:#c9c3d9}
 *{box-sizing:border-box;min-width:0;margin:0}
+[hidden]{display:none!important}
 html,body{background:var(--deep)}
 body{color:var(--ink);font:18px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .script{font-family:"Great Vibes",cursive;font-weight:400;line-height:1}
@@ -94,7 +95,7 @@ main,#lock{position:relative;z-index:1}
 .hero .yr{font:500 clamp(18px,4.5vw,24px) Jost,sans-serif;letter-spacing:.4em;color:var(--gold);margin:14px 0 18px}
 .hero p{font-size:clamp(20px,5vw,24px);font-style:italic;color:var(--soft);max-width:30ch;margin:0 auto 30px}
 .hero{position:relative}
-.more{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:none;box-shadow:none;color:var(--pink);font:500 14px Jost,sans-serif;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;transition:opacity .5s}
+.more{position:fixed;z-index:30;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:none;box-shadow:none;color:var(--pink);font:500 14px Jost,sans-serif;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;transition:opacity .5s}
 .more b{font-size:24px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .more.gone{opacity:0;pointer-events:none}
 @keyframes bob{50%{transform:translateY(8px)}}

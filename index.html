@@ -210,7 +210,18 @@ main,#lock{position:relative;z-index:1}
     <p>A thousand years wouldn't be enough, so for now I'll ask for one more year… and then one more, and one more after that.</p>
     <p><em>I cannot imagine a single version of forever that does not have You in it.</em></p>
     <p class="script">Happy New Year, princess</p>
-    <button id="toDay" style="margin-top:34px">step into 2027 ☀</button>
+    <style>
+#toDay{position:relative;margin-top:38px;min-height:58px;padding:0 34px;font-size:17px;overflow:hidden;background:linear-gradient(135deg,#ffe3a6,#f7bfd3,#ffd27a);background-size:200% 200%;box-shadow:0 0 0 0 rgba(247,191,211,.7),0 10px 40px rgba(255,210,122,.45);animation:pop .9s cubic-bezier(.3,1.6,.5,1) 2.4s both,beat 1.8s ease-in-out 3.3s infinite,sheen 4s linear infinite;transition:transform .15s}
+#toDay::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:shine 2.6s ease-in-out 3.5s infinite}
+#toDay:hover{transform:scale(1.06)}#toDay:active{transform:scale(.94)}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes beat{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(247,191,211,.7),0 10px 40px rgba(255,210,122,.45)}50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(247,191,211,0),0 10px 50px rgba(255,210,122,.7)}}
+@keyframes sheen{50%{background-position:100% 100%}}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.tapme{display:block;font:500 12px Jost,sans-serif;letter-spacing:.14em;color:var(--pink);margin-top:12px;animation:pop .6s 3s both}
+</style>
+    <button id="toDay">step into 2027 ☀</button>
+    <span class="tapme">tap me ✦ there's one more surprise</span>
     <p class="end">made with all my love · 31.12.2026 → 01.01.2027</p>
   </div>
 </section>
@@ -401,7 +412,7 @@ const goals=[
  ['♥','Loving each other even more','More than 2026. More than yesterday. A little more every single day, for as long as we have.']
 ];
 $('goals').innerHTML=goals.map(([i,t,p])=>`<div class="goal"><div class="ic">${i}</div><div><h3>${t}</h3><p>${p}</p></div></div>`).join('');
-$('toDay').onclick=()=>{ document.body.classList.add('daylight'); $('day').hidden=false; setTimeout(()=>{ $('day').scrollIntoView({behavior:'smooth'}); show(6); },60); };
+$('toDay').onclick=()=>{ const r=$('toDay').getBoundingClientRect(); burst((r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio); if(!running){running=true;loop();} document.body.classList.add('daylight'); $('day').hidden=false; setTimeout(()=>{ $('day').scrollIntoView({behavior:'smooth'}); show(6); },60); };
 
 /* ---------- wish ---------- */
 const wish = () => { $('lantern').classList.add('fly'); $('wishBtn').hidden = true; $('wishText').classList.add('on'); show(12); };

@@ -93,6 +93,11 @@ main,#lock{position:relative;z-index:1}
 .hero h1{font-size:clamp(64px,17vw,140px);color:var(--pink);text-shadow:0 0 34px rgba(247,191,211,.35)}
 .hero .yr{font:500 clamp(18px,4.5vw,24px) Jost,sans-serif;letter-spacing:.4em;color:var(--gold);margin:14px 0 18px}
 .hero p{font-size:clamp(20px,5vw,24px);font-style:italic;color:var(--soft);max-width:30ch;margin:0 auto 30px}
+.hero{position:relative}
+.more{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:none;box-shadow:none;color:var(--pink);font:500 14px Jost,sans-serif;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;transition:opacity .5s}
+.more b{font-size:24px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+.more.gone{opacity:0;pointer-events:none}
+@keyframes bob{50%{transform:translateY(8px)}}
 .ghost{background:transparent;color:var(--gold);border:1px solid rgba(240,207,138,.5);box-shadow:none}
 .wrap{max-width:760px;margin:0 auto;padding:0 22px}
 .head{text-align:center;padding:90px 0 40px}
@@ -107,6 +112,7 @@ main,#lock{position:relative;z-index:1}
     <p>six years in the making, <span id="dayline">67 days</span> together, and this is only the first page.</p>
     <button class="ghost" id="replay">watch our 2026 again</button>
   </div>
+  <button class="more" id="more">scroll down, there's so much more for you<b>↓</b></button>
 </section>
 
 <style>
@@ -331,6 +337,10 @@ const song=$('song'), mb=$('music'); let hasSong=false;
 song.addEventListener('canplay',()=>{hasSong=true;});
 const playSong=()=>{ if(!hasSong) return; mb.hidden=false; song.play().then(()=>mb.textContent='❚❚ music').catch(()=>{}); };
 mb.onclick=()=>{ if(song.paused){ song.play().catch(()=>{}); mb.textContent='❚❚ music'; } else { song.pause(); mb.textContent='♪ music'; } };
+
+/* ---------- scroll hint ---------- */
+$('more').onclick=()=>document.querySelector('#tl').closest('section').scrollIntoView({behavior:'smooth'});
+addEventListener('scroll',()=>$('more').classList.toggle('gone',scrollY>120),{passive:true});
 
 /* ---------- wish ---------- */
 const wish = () => { $('lantern').classList.add('fly'); $('wishBtn').hidden = true; $('wishText').classList.add('on'); show(12); };
